@@ -27,7 +27,7 @@ def main():
                 print("Failed to fetch posts")
 
         elif choice == "2":
-            post_id = int(input("Enter post ID: "))
+            post_id = input("Enter post ID: ").strip()
             post = fetch_posts_by_id(post_id)
             if post:
                 print(f"\nTitle: {post['title']}")

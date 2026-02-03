@@ -1,8 +1,8 @@
 from client import APIClient
+from exceptions import ResourceNotFoundError,ServerError,UnauthorizedError,BadRequestError,ApiClientError
+from requests.exceptions import ConnectionError
 
 client = APIClient()
-
-
 def validate_post_data(title: str, body: str):
     if not title or not title.strip():
         return False, 'Title Cannot be Empty'
@@ -13,17 +13,25 @@ def validate_post_data(title: str, body: str):
     return True, None
 
 def fetch_all_posts():
-    response = client.get_all_posts()
-    if response.status_code == 200:
-        posts = response.json()
-        return posts
-    return None
+    try:
+        response =  client.get_all_posts()
+    except (ResourceNotFoundError,ServerError,UnauthorizedError,BadRequestError,ApiClientError) as e:
+        print(f"Error: {e}")
+    except ConnectionError as e:
+        print(f"Unable to connect to Network: {e}")
+    else:
+        return response
 
-def fetch_posts_by_id(post_id : int):
-    response = client.get_post_id(post_id)
-    if response.status_code == 200:
-        return response.json()
-    return None
+
+def fetch_posts_by_id(post_id : str):
+    try:
+        response =  client.get_post_id(post_id)
+    except (ResourceNotFoundError,ServerError,UnauthorizedError,BadRequestError,ApiClientError) as e:
+        print(f"Error: {e}")
+    except ConnectionError as e:
+        print(f"Unable to connect to Network: {e}")
+    else:
+        return response
 
 
 def create_post(title: str, body: str):
@@ -36,11 +44,14 @@ def create_post(title: str, body: str):
         'body': body,
         'userId': 1
     }
-    response = client.create_post(payload)
-
-    if response.status_code == 201:
-        return response.json()
-    return {'error': 'Failed to create post'}
+    try:
+        response = client.create_post(payload)
+    except (ResourceNotFoundError,ServerError,UnauthorizedError,BadRequestError,ApiClientError) as e:
+        print(f"Error: {e}")
+    except ConnectionError as e:
+        print(f"Unable to connect to Network: {e}")
+    else:
+        return response
 
 
 def update_post(post_id: int, title : str, body : str):
@@ -53,15 +64,22 @@ def update_post(post_id: int, title : str, body : str):
         "body": body,
         "userId": 1
     }
-
-    response = client.update_post(post_id, payload)
-    if response.status_code == 200:
-        return response.json()
-
-    return {"error": "Failed to update post"}
+    try:
+        response = client.update_post(post_id, payload)
+    except (ResourceNotFoundError,ServerError,UnauthorizedError,BadRequestError,ApiClientError) as e:
+        print(f"Error: {e}")
+    except ConnectionError as e:
+        print(f"Unable to connect to Network: {e}")
+    else:
+        return response
 
 def delete_post(post_id : int):
-    response = client.delete_post(post_id)
-    if response.status_code == 200:
+    try:
+        response = client.delete_post(post_id)
+    except (ResourceNotFoundError,ServerError,UnauthorizedError,BadRequestError,ApiClientError) as e:
+        print(f"Error: {e}")
+    except ConnectionError as e:
+        print(f"Unable to connect to Network: {e}")
+    else:
         return True
-    return False
+
